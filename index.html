@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="appTitle">Provenderie</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="app-header">
+  <h1 data-i18n="appTitle">Provenderie</h1>
+  <div id="language-switcher">
+    <button type="button" data-lang="fr">FR</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+
+<nav id="main-nav">
+  <button type="button" class="nav-btn" data-view="view-dashboard" data-i18n="navDashboard">Tableau de bord</button>
+  <button type="button" class="nav-btn" data-view="view-materials" data-i18n="navMaterials">Matieres premieres</button>
+  <button type="button" class="nav-btn" data-view="view-purchases" data-i18n="navPurchases">Achats</button>
+  <button type="button" class="nav-btn" data-view="view-recipes" data-i18n="navRecipes">Recettes</button>
+  <button type="button" class="nav-btn" data-view="view-production" data-i18n="navProduction">Production</button>
+  <button type="button" class="nav-btn" data-view="view-finished" data-i18n="navFinished">Produits finis</button>
+  <button type="button" class="nav-btn" data-view="view-sales" data-i18n="navSales">Ventes</button>
+</nav>
+
+<main id="app-main">
+
+  <!-- ============================ Dashboard ============================ -->
+  <section id="view-dashboard" class="view active">
+    <h2 data-i18n="dashboardTitle">Tableau de bord</h2>
+    <div class="form-row">
+      <label for="reach-threshold" data-i18n="reachThreshold">Seuil (jours)</label>
+      <input type="number" id="reach-threshold" min="0" step="1" value="7">
+    </div>
+    <h3 data-i18n="reachWarnings">Alertes de stock</h3>
+    <table id="reach-table">
+      <thead>
+        <tr>
+          <th data-i18n="material">Matiere premiere</th>
+          <th data-i18n="stockKg">Stock (kg)</th>
+          <th data-i18n="reach">Autonomie</th>
+          <th>!</th>
+        </tr>
+      </thead>
+      <tbody id="reach-table-body"></tbody>
+    </table>
+  </section>
+
+  <!-- ========================= Rohstoffe ============================== -->
+  <section id="view-materials" class="view">
+    <h2 data-i18n="materialsTitle">Matieres premieres</h2>
+    <form id="material-form">
+      <div class="form-row">
+        <label for="material-name-fr">Nom (FR)</label>
+        <input type="text" id="material-name-fr" required>
+      </div>
+      <div class="form-row">
+        <label for="material-name-en">Name (EN)</label>
+        <input type="text" id="material-name-en" required>
+      </div>
+      <div class="form-row">
+        <label for="material-stock-kg" data-i18n="stockKg">Stock (kg)</label>
+        <input type="number" id="material-stock-kg" min="0" step="1" value="0">
+      </div>
+      <div class="form-row">
+        <label for="material-price" data-i18n="avgPrice">Prix d'achat moyen / kg</label>
+        <input type="number" id="material-price" min="0" step="1" value="0">
+      </div>
+      <button type="submit" data-i18n="addMaterial">Ajouter la matiere</button>
+    </form>
+    <table id="materials-table">
+      <thead>
+        <tr>
+          <th data-i18n="material">Matiere premiere</th>
+          <th data-i18n="stockKg">Stock (kg)</th>
+          <th data-i18n="avgPrice">Prix moyen / kg</th>
+        </tr>
+      </thead>
+      <tbody id="materials-table-body"></tbody>
+    </table>
+  </section>
+
+  <!-- ========================= Einkauf =============================== -->
+  <section id="view-purchases" class="view">
+    <h2 data-i18n="purchasesTitle">Achat de matieres premieres</h2>
+    <form id="purchase-form">
+      <div class="form-row">
+        <label for="purchase-material" data-i18n="material">Matiere premiere</label>
+        <select id="purchase-material" required></select>
+      </div>
+      <div class="form-row">
+        <label for="purchase-qty-kg" data-i18n="quantity">Quantite (kg)</label>
+        <input type="number" id="purchase-qty-kg" min="1" step="1" required>
+      </div>
+      <div class="form-row">
+        <label for="purchase-price" data-i18n="price">Prix / kg</label>
+        <input type="number" id="purchase-price" min="0" step="1" required>
+      </div>
+      <button type="submit" data-i18n="recordPurchase">Enregistrer l'achat</button>
+    </form>
+  </section>
+
+  <!-- ========================= Rezepturen ============================ -->
+  <section id="view-recipes" class="view">
+    <h2 data-i18n="recipesTitle">Recettes</h2>
+    <form id="recipe-form">
+      <div class="form-row">
+        <label for="recipe-name" data-i18n="name">Nom</label>
+        <input type="text" id="recipe-name" required>
+      </div>
+      <div class="form-row">
+        <label for="recipe-target-product" data-i18n="targetProduct">Produit cible</label>
+        <input type="text" id="recipe-target-product" required>
+      </div>
+      <h3 data-i18n="ingredients">Ingredients</h3>
+      <div id="recipe-ingredients"></div>
+      <button type="button" id="btn-add-ingredient" data-i18n="addIngredient">Ajouter un ingredient</button>
+      <div id="recipe-sum-display">
+        <span data-i18n="sumMustBe100">La somme doit etre exactement 100,00 %</span>:
+        <span id="recipe-sum">0.00 %</span>
+      </div>
+      <button type="submit" data-i18n="addRecipe">Enregistrer la recette</button>
+    </form>
+    <table id="recipes-table">
+      <thead>
+        <tr>
+          <th data-i18n="name">Nom</th>
+          <th data-i18n="targetProduct">Produit cible</th>
+          <th data-i18n="ingredients">Ingredients</th>
+        </tr>
+      </thead>
+      <tbody id="recipes-table-body"></tbody>
+    </table>
+  </section>
+
+  <!-- ========================= Produktion =========================== -->
+  <section id="view-production" class="view">
+    <h2 data-i18n="productionTitle">Lancer une production</h2>
+    <form id="production-form" onsubmit="return false;">
+      <div class="form-row">
+        <label for="production-recipe" data-i18n="recipe">Recette</label>
+        <select id="production-recipe"></select>
+      </div>
+      <div class="form-row">
+        <label for="production-target-kg" data-i18n="targetKg">Quantite cible (kg)</label>
+        <input type="number" id="production-target-kg" min="1" step="1">
+      </div>
+      <div class="form-row">
+        <label for="production-batch-no" data-i18n="batchNo">No de lot</label>
+        <input type="text" id="production-batch-no">
+      </div>
+      <div class="form-row">
+        <label for="production-other-costs" data-i18n="otherCosts">Frais annexes</label>
+        <input type="number" id="production-other-costs" min="0" step="1" value="0">
+      </div>
+      <button type="button" id="btn-check-demand" data-i18n="requirementList">Liste des besoins</button>
+
+      <h3 data-i18n="requirementList">Liste des besoins</h3>
+      <div id="demand-status"></div>
+      <table id="demand-table">
+        <thead>
+          <tr>
+            <th data-i18n="material">Matiere premiere</th>
+            <th data-i18n="quantity">Besoin (kg)</th>
+            <th data-i18n="stockKg">Stock (kg)</th>
+            <th data-i18n="shortage">Manque</th>
+          </tr>
+        </thead>
+        <tbody id="demand-table-body"></tbody>
+      </table>
+      <button type="button" id="btn-start-batch" data-i18n="startBatch" disabled>Lancer le lot</button>
+
+      <h3 data-i18n="recordYield">Saisir le rendement</h3>
+      <div class="form-row">
+        <label for="production-actual-kg" data-i18n="actualKg">Rendement reel (kg)</label>
+        <input type="number" id="production-actual-kg" min="0" step="1">
+      </div>
+      <div class="form-row">
+        <label for="production-bag-kg" data-i18n="bagKg">Poids du sac (kg)</label>
+        <input type="number" id="production-bag-kg" min="1" step="1" value="25">
+      </div>
+      <div class="form-row">
+        <label for="production-margin" data-i18n="targetMargin">Marge cible (%)</label>
+        <input type="number" id="production-margin" min="0" step="0.01" value="20">
+      </div>
+      <button type="button" id="btn-record-yield" data-i18n="recordYield">Saisir le rendement</button>
+      <div id="yield-result"></div>
+    </form>
+  </section>
+
+  <!-- ========================= Fertigwaren ========================== -->
+  <section id="view-finished" class="view">
+    <h2 data-i18n="finishedTitle">Stock de produits finis</h2>
+    <table id="finished-table">
+      <thead>
+        <tr>
+          <th data-i18n="product">Produit</th>
+          <th data-i18n="bagsInStock">Sacs en stock</th>
+          <th data-i18n="salePrice">Prix de vente / sac</th>
+          <th data-i18n="marginPerBag">Marge / sac</th>
+        </tr>
+      </thead>
+      <tbody id="finished-table-body"></tbody>
+    </table>
+  </section>
+
+  <!-- ========================= Verkauf ============================== -->
+  <section id="view-sales" class="view">
+    <h2 data-i18n="salesTitle">Enregistrer une vente</h2>
+    <form id="sale-form">
+      <div class="form-row">
+        <label for="sale-product" data-i18n="product">Produit</label>
+        <select id="sale-product" required></select>
+      </div>
+      <div class="form-row">
+        <label for="sale-customer" data-i18n="customer">Client</label>
+        <input type="text" id="sale-customer">
+      </div>
+      <div class="form-row">
+        <label for="sale-bags" data-i18n="bags">Sacs</label>
+        <input type="number" id="sale-bags" min="1" step="1" required>
+      </div>
+      <div class="form-row">
+        <label for="sale-price" data-i18n="salePrice">Prix de vente / sac</label>
+        <input type="number" id="sale-price" min="0" step="1">
+      </div>
+      <button type="submit" data-i18n="recordSale">Enregistrer la vente</button>
+    </form>
+    <div id="sale-receipt-panel">
+      <button type="button" id="btn-print-sale-receipt" data-i18n="printReceipt">Imprimer le recu</button>
+      <div id="feed-sales-receipt-root"></div>
+    </div>
+  </section>
+
+</main>
+
+<!--
+  Alle Module werden lokal per relativem Pfad ueber klassische <script>-Tags
+  eingebunden (kein Bundler, kein CDN, keine externen Requests). Reihenfolge
+  beachtet Abhaengigkeiten: models/storage/i18n zuerst, dann die Fachmodule,
+  zuletzt der Orchestrierungs-Layer app.js.
+-->
+<script src="js/models.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/production.js"></script>
+<script src="js/costing.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/receipt.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

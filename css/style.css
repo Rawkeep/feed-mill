@@ -1,0 +1,232 @@
+/*
+ * style.css
+ *
+ * Schlichtes Basislayout fuer die feed-mill App-Shell (index.html). Enthaelt
+ * eine druckoptimierte @media print-Regel fuer den Verkaufsbeleg
+ * (#feed-sales-receipt-root, siehe FeedReceipt.RECEIPT_ROOT_ID in
+ * js/receipt.js). Keine externen Web-Fonts oder CDN-Ressourcen -- alles lokal.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1a1a1a;
+  background-color: #f5f5f0;
+}
+
+header#app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background-color: #6b4f1d;
+  color: #ffffff;
+}
+
+header#app-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#language-switcher button {
+  margin-left: 6px;
+  padding: 6px 12px;
+  border: 1px solid #ffffff;
+  background-color: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+#language-switcher button.active-lang {
+  background-color: #ffffff;
+  color: #6b4f1d;
+  font-weight: bold;
+}
+
+nav#main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 20px;
+  background-color: #e7dcc3;
+}
+
+nav#main-nav .nav-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 4px 4px 0 0;
+  background-color: #d6c69f;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+nav#main-nav .nav-btn:hover {
+  background-color: #c9b784;
+}
+
+main#app-main {
+  padding: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.view {
+  display: none;
+  background-color: #ffffff;
+  border: 1px solid #d0d0c8;
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.view.active {
+  display: block;
+}
+
+.view h2 {
+  margin-top: 0;
+  color: #6b4f1d;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+  max-width: 380px;
+}
+
+.form-row label {
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.form-row input,
+.form-row select {
+  padding: 6px 8px;
+  border: 1px solid #b8b8b0;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.ingredient-row {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  max-width: 480px;
+}
+
+.ingredient-row select {
+  flex: 1;
+}
+
+.ingredient-row input {
+  width: 90px;
+}
+
+button[type='submit'],
+button[type='button'] {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background-color: #6b4f1d;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.95rem;
+  margin-top: 8px;
+}
+
+button[type='submit']:hover,
+button[type='button']:hover {
+  background-color: #543d15;
+}
+
+button[disabled] {
+  background-color: #b3a789;
+  cursor: not-allowed;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+table th,
+table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid #e0e0d8;
+}
+
+table th {
+  background-color: #f2ecdd;
+}
+
+#recipe-sum-display,
+#demand-status,
+#yield-result {
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+#yield-result {
+  font-weight: normal;
+}
+
+.sum-ok {
+  color: #2e7d32;
+}
+
+.sum-bad {
+  color: #c62828;
+}
+
+.shortage-row {
+  background-color: #fdecea;
+}
+
+#sale-receipt-panel {
+  margin-top: 20px;
+  border-top: 1px solid #d0d0c8;
+  padding-top: 12px;
+}
+
+/*
+ * Druckoptimierte Styles fuer den Verkaufsbeleg: beim Drucken (bzw. "Als PDF
+ * speichern") wird ausschliesslich #feed-sales-receipt-root sichtbar.
+ */
+@media print {
+  header#app-header,
+  nav#main-nav,
+  #language-switcher,
+  .view > h2,
+  .view > form,
+  #btn-print-sale-receipt,
+  table {
+    display: none !important;
+  }
+
+  body,
+  main#app-main,
+  .view,
+  .view.active,
+  #sale-receipt-panel {
+    display: block !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #feed-sales-receipt-root {
+    display: block !important;
+    width: 100%;
+  }
+}
