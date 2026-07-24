@@ -12,7 +12,6 @@ Reine statische App. Einfach `index.html` mit einem lokalen Webserver
 ausliefern (fuer IndexedDB genuegt jeder Static-Server), z.B.:
 
 ```bash
-cd apps/feed-mill
 python3 -m http.server 5180   # dann http://localhost:5180
 ```
 
