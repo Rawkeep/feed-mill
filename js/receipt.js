@@ -6,6 +6,11 @@
  * Beleg wird als druckoptimiertes HTML/CSS-Fragment in den DOM eingehaengt,
  * der Nutzer erzeugt die PDF-Datei ueber den Browser-Druckdialog via
  * window.print(). Beschriftungen FR/EN ueber js/i18n.js (FeedI18n).
+ *
+ * HTML-Escaping, Geldformatierung und der window.print()-Mechanismus sind
+ * generisch und leben in js/shared/offline-kit.js (geteilt mit den fuenf
+ * Schwester-Apps). Diese Datei traegt nur noch das feed-mill-eigene
+ * Beleg-Layout (HTML/CSS).
  */
 (function (global) {
   'use strict';
@@ -22,24 +27,19 @@
     throw new Error('FeedI18n (js/i18n.js) ist nicht verfuegbar.');
   }
 
-  function escapeHtml(value) {
-    var str = value === undefined || value === null ? '' : String(value);
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function resolveOfflineKit() {
+    if (global.OfflineKit) {
+      return global.OfflineKit;
+    }
+    if (typeof require === 'function') {
+      return require('./shared/offline-kit.js');
+    }
+    throw new Error('OfflineKit (js/shared/offline-kit.js) ist nicht verfuegbar.');
   }
 
-  /**
-   * Formatiert einen Geldbetrag (Integer, kleinste Waehrungseinheit). Reine
-   * Integer-/String-Operationen, kein parseFloat, kein toFixed.
-   */
-  function formatMoney(amount, currency) {
-    var safeAmount = Number.isInteger(amount) ? amount : 0;
-    return String(safeAmount) + ' ' + String(currency || '');
-  }
+  var OfflineKit = resolveOfflineKit();
+  var escapeHtml = OfflineKit.receipt.escapeHtml;
+  var formatMoney = OfflineKit.receipt.formatMoney;
 
   /**
    * Baut das druckoptimierte HTML-Fragment des Verkaufsbelegs. Reine
@@ -96,22 +96,8 @@
    * Haengt den Verkaufsbeleg in den DOM ein und startet window.print().
    */
   function printSalesReceipt(sale, produktName, lang) {
-    if (typeof global.document === 'undefined') {
-      throw new Error('printSalesReceipt benoetigt eine Browser-Umgebung mit document.');
-    }
-    var doc = global.document;
-    var root = doc.getElementById(RECEIPT_ROOT_ID);
-    if (!root) {
-      root = doc.createElement('div');
-      root.id = RECEIPT_ROOT_ID;
-      doc.body.appendChild(root);
-    }
-    root.innerHTML = buildSalesReceiptHtml(sale, produktName, lang);
-
-    if (typeof window !== 'undefined' && typeof window.print === 'function') {
-      window.print();
-    }
-    return root;
+    var html = buildSalesReceiptHtml(sale, produktName, lang);
+    return OfflineKit.receipt.printReceipt(RECEIPT_ROOT_ID, html);
   }
 
   var FeedReceipt = {
