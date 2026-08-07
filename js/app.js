@@ -571,6 +571,26 @@
     setupPurchaseForm();
     var reachInput = qs('reach-threshold');
     if (reachInput) { reachInput.addEventListener('input', renderDashboard); }
+    var hofketteBtn = qs('btn-hofkette-export');
+    if (hofketteBtn) {
+      hofketteBtn.addEventListener('click', function () {
+        var Bridge = resolveModule('FMBridge', './bridge.js');
+        var csv = Bridge.exportCsv({
+          batches: batches,
+          recipes: recipes,
+          materials: materials
+        });
+        var blob = new global.Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var url = global.URL.createObjectURL(blob);
+        var a = global.document.createElement('a');
+        a.href = url;
+        a.download = 'hofkette_feed-mill.csv';
+        global.document.body.appendChild(a);
+        a.click();
+        global.document.body.removeChild(a);
+        global.URL.revokeObjectURL(url);
+      });
+    }
     loadFromStorage().then(function () {
       applyTranslations(I18n().getLanguage());
     });

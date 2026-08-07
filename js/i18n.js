@@ -84,6 +84,12 @@
     recordPurchase: { fr: "Enregistrer l'achat", en: 'Record Purchase' },
     // Dashboard.
     dashboardTitle: { fr: 'Tableau de bord', en: 'Dashboard' },
+    bridgeTitle: { fr: 'Pont de donnees (Hofkette)', en: 'Data bridge (Hofkette)' },
+    bridgeHint: {
+      fr: 'Exporte les lots de production comme justificatifs hofkette-v1 — a importer dans agri-trace.',
+      en: 'Exports production batches as hofkette-v1 records — to be imported into agri-trace.'
+    },
+    exportHofkette: { fr: 'Exporter Hofkette', en: 'Export Hofkette' },
     reach: { fr: 'Autonomie (jours de production)', en: 'Reach (production days)' },
     reachWarnings: { fr: 'Alertes de stock', en: 'Stock Alerts' },
     reachThreshold: { fr: 'Seuil (jours)', en: 'Threshold (days)' },
